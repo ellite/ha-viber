@@ -1,0 +1,43 @@
+configuration:
+  mistral_api_key:
+    name: "Mistral API キー"
+    description: "Vibe CLI と HA Viber Assist で使用します。空欄の場合は初回起動時にターミナルからサインインします（Assist を使うにはここにキーが必要です）。"
+  font_size:
+    name: "ターミナルの文字サイズ"
+    description: "ターミナルの文字の大きさ（10～24）。"
+  mcp_tool_profile:
+    name: "Home Assistant ツールプロファイル"
+    description: "compact：診断のみ。configuration：ドキュメント、検証、安全な設定書き込みを追加。full：機器の操作、アップデート、スクリーンショットを含むすべて。"
+  ha_mcp_enabled:
+    name: "Home Assistant ツール"
+    description: "同梱の Home Assistant MCP サーバーです。オフにするとそのツールは使えなくなります。"
+  native_ha_mcp_enabled:
+    name: "Home Assistant ネイティブ MCP"
+    description: "Home Assistant 標準の MCP Server 統合に接続します。事前に Home Assistant 側で設定が必要です。"
+  restrict_sensitive_files:
+    name: "機密ファイルを保護"
+    description: "ファイルツールによる secrets.yaml、.storage、.cloud、ssl、鍵ファイル、証明書ファイルの読み取りと変更を防ぎます。承認したシェルコマンドは完全には防げません。"
+  skip_approvals:
+    name: "承認の確認を省略"
+    description: "アシスタントは確認せずにファイルの変更、コマンドの実行、機器の操作を行います。保護されたファイルはファイルツールからは引き続き読めませんが、コマンドが間接的にアクセスする可能性があります。注意して使用してください。"
+  lsp_enabled:
+    name: "YAML チェック"
+    description: "アシスタント向けの Home Assistant YAML の診断、入力補完、ホバーヘルプ。"
+  z2m_url:
+    name: "Zigbee2MQTT のアドレス"
+    description: "zigporter を Zigbee2MQTT で使う場合のみ必要です。Zigbee2MQTT の Web 画面のアドレスを入力します。例：http://45df7312-zigbee2mqtt:8099"
+  z2m_mqtt_topic:
+    name: "Zigbee2MQTT のトピック"
+    description: "Zigbee2MQTT の MQTT ベーストピック。通常は zigbee2mqtt です。"
+  assist_enabled:
+    name: "Assist 統合を有効にする"
+    description: "HA Viber Assist 統合を custom_components にインストールします。その後 Home Assistant Core を再起動してください。"
+  assist_vibe_model:
+    name: "vibe/default で使うモデル"
+    description: "Assist のエンティティが vibe/default の場合に使う Vibe のモデルエイリアス。空欄なら Vibe の既定を使います。"
+  screenshot_enabled:
+    name: "スクリーンショット"
+    description: "アシスタントが Home Assistant の画面を撮影できるようにします。アクセストークンと full プロファイルが必要です。画像は Mistral に送信されます。"
+  access_token:
+    name: "長期間有効なアクセストークン"
+    description: "ESPHome ツールとスクリーンショットに必要です。プロフィールの「セキュリティ」で作成します。作成したユーザーと同じ権限を持ちます。"

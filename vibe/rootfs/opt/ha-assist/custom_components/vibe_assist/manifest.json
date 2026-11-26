@@ -1,0 +1,22 @@
+{
+  "domain": "vibe_assist",
+  "name": "HA Viber Assist",
+  "version": "0.1.4",
+  "codeowners": [
+    "@ellite"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "conversation",
+    "llm",
+    "ai_task"
+  ],
+  "after_dependencies": [
+    "hassio"
+  ],
+  "documentation": "https://github.com/ellite/ha-viber",
+  "issue_tracker": "https://github.com/ellite/ha-viber/issues",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "requirements": []
+}

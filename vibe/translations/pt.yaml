@@ -1,0 +1,43 @@
+configuration:
+  mistral_api_key:
+    name: "Chave da API da Mistral"
+    description: "Usada pela CLI do Vibe e pelo HA Viber Assist. Deixe vazio para iniciar sessão no terminal na primeira utilização (o Assist precisa da chave aqui)."
+  font_size:
+    name: "Tamanho da letra do terminal"
+    description: "Tamanho do texto no terminal, de 10 a 24."
+  mcp_tool_profile:
+    name: "Perfil de ferramentas do Home Assistant"
+    description: "compact: apenas diagnóstico. configuration: acrescenta documentação, validação e escrita segura da configuração. full: tudo, incluindo controlo de dispositivos, atualizações e capturas de ecrã."
+  ha_mcp_enabled:
+    name: "Ferramentas do Home Assistant"
+    description: "O servidor MCP do Home Assistant incluído. Desligue para remover as suas ferramentas."
+  native_ha_mcp_enabled:
+    name: "MCP nativo do Home Assistant"
+    description: "Liga-se à integração MCP Server do próprio Home Assistant, que tem de estar configurada no Home Assistant."
+  restrict_sensitive_files:
+    name: "Proteger ficheiros sensíveis"
+    description: "Impede as ferramentas de ficheiros de ler ou alterar secrets.yaml, .storage, .cloud, ssl e ficheiros de chaves e certificados. Um comando de consola que aprove não fica totalmente abrangido."
+  skip_approvals:
+    name: "Ignorar pedidos de aprovação"
+    description: "O assistente altera ficheiros, executa comandos e controla dispositivos sem perguntar. Os ficheiros protegidos continuam bloqueados nas ferramentas de ficheiros, mas um comando pode alcançá-los indiretamente. Use com cuidado."
+  lsp_enabled:
+    name: "Verificação de YAML"
+    description: "Diagnóstico, preenchimento automático e ajuda sobre o YAML do Home Assistant, para o assistente."
+  z2m_url:
+    name: "Endereço do Zigbee2MQTT"
+    description: "Apenas para o zigporter com Zigbee2MQTT. O endereço da interface web do Zigbee2MQTT, por exemplo http://45df7312-zigbee2mqtt:8099"
+  z2m_mqtt_topic:
+    name: "Tópico do Zigbee2MQTT"
+    description: "O tópico MQTT base do Zigbee2MQTT. Normalmente zigbee2mqtt."
+  assist_enabled:
+    name: "Ativar a integração Assist"
+    description: "Instala a integração HA Viber Assist em custom_components. Reinicie depois o Home Assistant Core."
+  assist_vibe_model:
+    name: "Modelo para vibe/default"
+    description: "Alias do modelo do Vibe usado quando uma entidade do Assist está definida como vibe/default. Deixe vazio para usar a predefinição do Vibe."
+  screenshot_enabled:
+    name: "Capturas de ecrã"
+    description: "Permite ao assistente capturar imagens de páginas do Home Assistant. Precisa do token de acesso e do perfil full. As imagens são enviadas à Mistral."
+  access_token:
+    name: "Token de acesso de longa duração"
+    description: "Necessário para as ferramentas ESPHome e para as capturas de ecrã. Crie-o no seu perfil, em Segurança. Tem as mesmas permissões do utilizador que o criou."

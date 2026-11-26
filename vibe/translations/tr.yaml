@@ -1,0 +1,43 @@
+configuration:
+  mistral_api_key:
+    name: "Mistral API anahtarı"
+    description: "Vibe CLI ve HA Viber Assist tarafından kullanılır. İlk çalıştırmada terminalden oturum açmak için boş bırakın (Assist için anahtar burada gereklidir)."
+  font_size:
+    name: "Terminal yazı boyutu"
+    description: "Terminaldeki metin boyutu, 10 ile 24 arası."
+  mcp_tool_profile:
+    name: "Home Assistant araç profili"
+    description: "compact: yalnızca tanılama. configuration: belgeler, doğrulama ve güvenli yapılandırma yazma ekler. full: cihaz kontrolü, güncellemeler ve ekran görüntüleri dahil her şey."
+  ha_mcp_enabled:
+    name: "Home Assistant araçları"
+    description: "Birlikte gelen Home Assistant MCP sunucusu. Araçlarını kaldırmak için kapatın."
+  native_ha_mcp_enabled:
+    name: "Home Assistant yerel MCP"
+    description: "Home Assistant'ın kendi MCP Server entegrasyonuna bağlanır; bu entegrasyon Home Assistant'ta kurulmuş olmalıdır."
+  restrict_sensitive_files:
+    name: "Hassas dosyaları koru"
+    description: "Dosya araçlarının secrets.yaml, .storage, .cloud, ssl, anahtar ve sertifika dosyalarını okumasını veya değiştirmesini engeller. Onayladığınız bir kabuk komutu tam olarak kapsanmaz."
+  skip_approvals:
+    name: "Onay istemlerini atla"
+    description: "Asistan sormadan dosyaları değiştirir, komut çalıştırır ve cihazları kontrol eder. Korunan dosyalar dosya araçlarına kapalı kalır, ancak bir komut onlara dolaylı olarak erişebilir. Dikkatli kullanın."
+  lsp_enabled:
+    name: "YAML denetimleri"
+    description: "Asistan için Home Assistant YAML tanılaması, otomatik tamamlama ve üzerine gelince yardım."
+  z2m_url:
+    name: "Zigbee2MQTT adresi"
+    description: "Yalnızca Zigbee2MQTT ile zigporter için. Zigbee2MQTT web arayüzünün adresi, örneğin http://45df7312-zigbee2mqtt:8099"
+  z2m_mqtt_topic:
+    name: "Zigbee2MQTT konusu"
+    description: "Zigbee2MQTT temel MQTT konusu. Genellikle zigbee2mqtt."
+  assist_enabled:
+    name: "Assist entegrasyonunu etkinleştir"
+    description: "HA Viber Assist entegrasyonunu custom_components içine kurar. Ardından Home Assistant Core'u yeniden başlatın."
+  assist_vibe_model:
+    name: "vibe/default için model"
+    description: "Bir Assist varlığı vibe/default olarak ayarlandığında kullanılan Vibe model takma adı. Vibe'ın varsayılanı için boş bırakın."
+  screenshot_enabled:
+    name: "Ekran görüntüleri"
+    description: "Asistanın Home Assistant sayfalarının görüntüsünü almasını sağlar. Erişim belirteci ve full profili gerekir. Görüntüler Mistral'a gönderilir."
+  access_token:
+    name: "Uzun ömürlü erişim belirteci"
+    description: "ESPHome araçları ve ekran görüntüleri için gereklidir. Profilinizde Güvenlik bölümünden oluşturun. Oluşturan kullanıcıyla aynı yetkilere sahiptir."

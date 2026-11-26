@@ -1,0 +1,118 @@
+{
+  "title": "HA Viber Assist",
+  "config": {
+    "initiate_flow": {
+      "user": "Uygulama bağlantısı ekle"
+    },
+    "step": {
+      "supervisor": {
+        "title": "HA Viber uygulamasını bul",
+        "description": "HA Viber uygulama yapılandırmasında Assist entegrasyonunu etkinleştir seçeneğini açın ve uygulamayı yeniden başlatın. Eşlik eden entegrasyonu kurduktan veya güncelledikten sonra Home Assistant Core'u yeniden başlatın. Bulunan uygulamayı seçin; bağlantı bilgileri ve kimlik bilgileri otomatik olarak paylaşılır.",
+        "data": {
+          "addon_slug": "HA Viber uygulaması"
+        }
+      },
+      "choose_entity": {
+        "title": "HA Viber Assist kurulumu",
+        "description": "Her türden birer tane, teker teker ekleyebilirsiniz. Şimdi ilkini seçin; diğerini daha sonra HA Viber Assist entegrasyon sayfasından ekleyin.",
+        "menu_options": {
+          "conversation": "Konuşma aracısı",
+          "ai_task_data": "AI veri görevi"
+        },
+        "menu_option_descriptions": {
+          "conversation": "Assist üzerinden sesli veya yazılı konuşma, isteğe bağlı Home Assistant kontrolü ile.",
+          "ai_task_data": "Otomasyonlar ve betikler için özet veya sınıflandırma gibi metin ya da yapılandırılmış veri üretir."
+        }
+      },
+      "hassio_confirm": {
+        "title": "HA Viber Assist'i bağla",
+        "description": "Bu uygulamayla otomatik eşleştirmek için onaylayın. URL veya anahtar kopyalamanız gerekmez. Sağlayıcı ücretleri uygulanabilir. Sonra bir model ve konuşmalar için izin verilecek Home Assistant API'lerini seçin; hiçbir API otomatik olarak seçilmez. Mevcut bir bağlantıda onaylamak eşleştirme anahtarını yeniler."
+      }
+    },
+    "error": {
+      "cannot_connect": "Uygulamaya bağlanılamıyor. Assist entegrasyonunu etkinleştir seçeneğinin açık, Mistral API anahtarının ayarlı ve uygulamanın çalışır durumda olduğunu kontrol edip yeniden deneyin.",
+      "invalid_auth": "Eşleştirme anahtarı reddedildi veya iptal edildi.",
+      "no_models": "Mistral hiçbir sohbet modeli döndürmedi. HA Viber uygulama yapılandırmasındaki Mistral API anahtarını kontrol edip yeniden deneyin.",
+      "supervisor_unavailable": "Supervisor keşfi geçici olarak kullanılamıyor. Supervisor hazır olduğunda yeniden deneyin.",
+      "no_apps": "Hazır bir HA Viber Assist uygulaması bulunamadı. Assist entegrasyonunu etkinleştir seçeneğini açın, uygulama günlüğünü kontrol edin ve uygulama başladıktan sonra yeniden deneyin.",
+      "discovery_expired": "Otomatik eşleştirme isteğinin süresi doldu. Güncel keşif bilgisini almak için yeniden gönderin."
+    },
+    "abort": {
+      "already_configured": "Bu uygulama bağlantısı zaten kurulu. Diğer varlığı eklemek için Ayarlar → Cihazlar ve hizmetler altında [HA Viber Assist](/config/integrations/integration/vibe_assist) sayfasını açın, ardından **Konuşma aracısı ekle** veya **AI veri görevi ekle** seçeneğini seçin. İkisi de mevcut bağlantıyı paylaşır.",
+      "supervisor_unavailable": "Supervisor keşfi geçici olarak kullanılamıyor.",
+      "no_apps": "HA Viber uygulaması otomatik kurulum için hazır değil. Assist seçeneğini ve kurulum günlüğünü kontrol edin.",
+      "legacy_pairing": "Elle eşleştirilmiş bu eski entegrasyon girdisini kaldırın, ardından bulunan HA Viber uygulamasını yapılandırın."
+    }
+  },
+  "config_subentries": {
+    "conversation": {
+      "entry_type": "Konuşma aracısı",
+      "initiate_flow": {
+        "user": "Konuşma aracısı ekle",
+        "reconfigure": "Konuşma aracısını yeniden yapılandır"
+      },
+      "step": {
+        "user": {
+          "title": "Konuşma aracısı ekle",
+          "description": "Yalnızca bu aracının ihtiyaç duyduğu AI araçlarını seçin. Varsayılan olarak hiçbiri seçili değildir. Cihaz kontrolü (Assist) erişime açılan varlıklara uyar. HA 2026.11 ve sonrasında Home Assistant araçları yönetici gerektirir ve erişime açılan varlıklarla sınırlı değildir.",
+          "data": {
+            "model": "Model",
+            "llm_hass_api": "AI araçları",
+            "prompt": "Talimatlar"
+          }
+        },
+        "reconfigure": {
+          "title": "Konuşma aracısını yapılandır",
+          "description": "Cihaz kontrolü (Assist) erişime açılan varlıklara uyar. Home Assistant araçları yönetici gerektirir ve erişime açılan varlıklarla sınırlı değildir.",
+          "data": {
+            "model": "Model",
+            "llm_hass_api": "AI araçları",
+            "prompt": "Talimatlar"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "API seçerken araç desteği olan bir model seçin.",
+        "unknown_api": "Seçilen API'lerden biri artık kayıtlı değil."
+      },
+      "abort": {
+        "already_configured": "Bu uygulama bağlantısı için zaten bir konuşma aracısı kurulu. Modelini, talimatlarını veya Home Assistant API'lerini değiştirmek için Yapılandır düğmesini kullanın. Ayrıca bir AI veri görevi ekleyebilirsiniz.",
+        "entry_not_loaded": "Önce uygulama bağlantısını yükleyin.",
+        "invalid_auth": "Eşleştirme anahtarını yenileyin.",
+        "cannot_connect": "Uygulamaya bağlanılamıyor."
+      }
+    },
+    "ai_task_data": {
+      "entry_type": "AI veri görevi",
+      "initiate_flow": {
+        "user": "AI veri görevi ekle",
+        "reconfigure": "AI veri görevini yeniden yapılandır"
+      },
+      "step": {
+        "user": {
+          "title": "AI veri görevi ekle",
+          "description": "Metin veya şemayla doğrulanmış JSON üretir. Ekler ve görsel üretimi desteklenmez.",
+          "data": {
+            "model": "Model"
+          }
+        },
+        "reconfigure": {
+          "title": "AI veri görevini yapılandır",
+          "data": {
+            "model": "Model"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "Kullanılabilir bir model seçin.",
+        "unknown_api": "Seçilen API'lerden biri artık kayıtlı değil."
+      },
+      "abort": {
+        "already_configured": "Bu uygulama bağlantısı için zaten bir AI veri görevi kurulu. Modelini değiştirmek için Yapılandır düğmesini kullanın. Ayrıca Assist için bir konuşma aracısı ekleyebilirsiniz.",
+        "entry_not_loaded": "Önce uygulama bağlantısını yükleyin.",
+        "invalid_auth": "Eşleştirme anahtarını yenileyin.",
+        "cannot_connect": "Uygulamaya bağlanılamıyor."
+      }
+    }
+  }
+}

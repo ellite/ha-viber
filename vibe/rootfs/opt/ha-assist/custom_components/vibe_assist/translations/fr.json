@@ -1,0 +1,118 @@
+{
+  "title": "HA Viber Assist",
+  "config": {
+    "initiate_flow": {
+      "user": "Ajouter une connexion à l’application"
+    },
+    "step": {
+      "supervisor": {
+        "title": "Trouver l’application HA Viber",
+        "description": "Activez « Activer l’intégration Assist » dans la configuration de l’application HA Viber et redémarrez l’application. Redémarrez Home Assistant Core après l’installation ou la mise à jour de l’intégration. Sélectionnez l’application détectée ; les informations de connexion et les identifiants sont échangés automatiquement.",
+        "data": {
+          "addon_slug": "Application HA Viber"
+        }
+      },
+      "choose_entity": {
+        "title": "Configurer HA Viber Assist",
+        "description": "Vous pouvez en ajouter un de chaque type, l’un après l’autre. Choisissez le premier maintenant ; ajoutez l’autre plus tard depuis la page de l’intégration HA Viber Assist.",
+        "menu_options": {
+          "conversation": "Agent conversationnel",
+          "ai_task_data": "Tâche de données IA"
+        },
+        "menu_option_descriptions": {
+          "conversation": "Conversations vocales ou écrites via Assist, avec contrôle facultatif de Home Assistant.",
+          "ai_task_data": "Générer du texte ou des données structurées pour les automatisations et les scripts, comme des résumés ou des classifications."
+        }
+      },
+      "hassio_confirm": {
+        "title": "Connecter HA Viber Assist",
+        "description": "Confirmez pour appairer automatiquement avec cette application. Aucune URL ni clé à copier. Le fournisseur peut facturer des frais. Choisissez ensuite un modèle et, pour les conversations, les API Home Assistant à autoriser ; aucune n’est sélectionnée automatiquement. Pour une connexion existante, confirmer renouvelle sa clé d’appairage."
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de se connecter à l’application. Vérifiez que « Activer l’intégration Assist » est activé, que la clé API Mistral est renseignée et que l’application est démarrée, puis réessayez.",
+      "invalid_auth": "Clé d’appairage refusée ou révoquée.",
+      "no_models": "Mistral n’a renvoyé aucun modèle de conversation. Vérifiez la clé API Mistral dans la configuration de l’application HA Viber, puis réessayez.",
+      "supervisor_unavailable": "La découverte du Supervisor est temporairement indisponible. Réessayez quand le Supervisor sera prêt.",
+      "no_apps": "Aucune application HA Viber Assist prête n’a été trouvée. Activez « Activer l’intégration Assist », consultez le journal de l’application et réessayez après son démarrage.",
+      "discovery_expired": "La demande d’appairage automatique a expiré. Validez à nouveau pour obtenir des informations de découverte à jour."
+    },
+    "abort": {
+      "already_configured": "La connexion à cette application est déjà configurée. Pour ajouter l’autre entité, ouvrez [HA Viber Assist](/config/integrations/integration/vibe_assist) dans Paramètres → Appareils et services, puis choisissez **Ajouter un agent conversationnel** ou **Ajouter une tâche de données IA**. Les deux partagent la connexion existante.",
+      "supervisor_unavailable": "La découverte du Supervisor est temporairement indisponible.",
+      "no_apps": "L’application HA Viber n’est pas prête pour la configuration automatique. Vérifiez son option Assist et son journal d’installation.",
+      "legacy_pairing": "Supprimez cette ancienne entrée appairée manuellement, puis configurez l’application HA Viber détectée."
+    }
+  },
+  "config_subentries": {
+    "conversation": {
+      "entry_type": "Agent conversationnel",
+      "initiate_flow": {
+        "user": "Ajouter un agent conversationnel",
+        "reconfigure": "Reconfigurer l’agent conversationnel"
+      },
+      "step": {
+        "user": {
+          "title": "Ajouter un agent conversationnel",
+          "description": "Sélectionnez uniquement les outils IA nécessaires à cet agent. Aucun n’est sélectionné par défaut. Le contrôle des appareils (Assist) respecte les entités exposées. Depuis HA 2026.11, les outils Home Assistant exigent un administrateur et ne sont pas limités aux entités exposées.",
+          "data": {
+            "model": "Modèle",
+            "llm_hass_api": "Outils IA",
+            "prompt": "Instructions"
+          }
+        },
+        "reconfigure": {
+          "title": "Configurer l’agent conversationnel",
+          "description": "Le contrôle des appareils (Assist) respecte les entités exposées. Les outils Home Assistant exigent un administrateur et ne sont pas limités aux entités exposées.",
+          "data": {
+            "model": "Modèle",
+            "llm_hass_api": "Outils IA",
+            "prompt": "Instructions"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "Choisissez un modèle prenant en charge les outils si vous sélectionnez des API.",
+        "unknown_api": "Une API sélectionnée n’est plus enregistrée."
+      },
+      "abort": {
+        "already_configured": "Un agent conversationnel est déjà configuré pour cette connexion. Utilisez son bouton Configurer pour changer le modèle, les instructions ou les API Home Assistant. Vous pouvez aussi ajouter une tâche de données IA.",
+        "entry_not_loaded": "Chargez d’abord la connexion à l’application.",
+        "invalid_auth": "Renouvelez la clé d’appairage.",
+        "cannot_connect": "Impossible de se connecter à l’application."
+      }
+    },
+    "ai_task_data": {
+      "entry_type": "Tâche de données IA",
+      "initiate_flow": {
+        "user": "Ajouter une tâche de données IA",
+        "reconfigure": "Reconfigurer la tâche de données IA"
+      },
+      "step": {
+        "user": {
+          "title": "Ajouter une tâche de données IA",
+          "description": "Générer du texte ou du JSON validé par un schéma. Les pièces jointes et la génération d’images ne sont pas prises en charge.",
+          "data": {
+            "model": "Modèle"
+          }
+        },
+        "reconfigure": {
+          "title": "Configurer la tâche de données IA",
+          "data": {
+            "model": "Modèle"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "Sélectionnez un modèle disponible.",
+        "unknown_api": "Une API sélectionnée n’est plus enregistrée."
+      },
+      "abort": {
+        "already_configured": "Une tâche de données IA est déjà configurée pour cette connexion. Utilisez son bouton Configurer pour changer le modèle. Vous pouvez aussi ajouter un agent conversationnel pour Assist.",
+        "entry_not_loaded": "Chargez d’abord la connexion à l’application.",
+        "invalid_auth": "Renouvelez la clé d’appairage.",
+        "cannot_connect": "Impossible de se connecter à l’application."
+      }
+    }
+  }
+}

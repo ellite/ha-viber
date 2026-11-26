@@ -1,0 +1,305 @@
+#!/command/with-contenv bashio
+# Vibe terminal: writes Vibe config, then serves tmux(vibe) through ttyd on the ingress port.
+
+export HOME=/data
+export VIBE_HOME=/data/vibe
+export TERM=xterm-256color
+export LANG=C.UTF-8
+mkdir -p "${VIBE_HOME}"
+chmod 700 "${VIBE_HOME}"
+
+# Options added by newer versions are absent from an older saved options.json, and bashio
+# reads absent as "null" (false). Fall back to the schema default instead.
+opt_true() { # name default
+    local v
+    v=$(bashio::config "$1" 2>/dev/null || true)
+    case "${v}" in true|false) ;; *) v="$2" ;; esac
+    [ "${v}" = "true" ]
+}
+
+# --- API key -----------------------------------------------------------------
+KEY=$(bashio::config 'mistral_api_key')
+if bashio::var.has_value "${KEY}"; then
+    umask 077
+    printf 'MISTRAL_API_KEY=%s\n' "${KEY}" > "${VIBE_HOME}/.env"
+    bashio::log.info "Mistral API key written to ${VIBE_HOME}/.env"
+else
+    bashio::log.info "No mistral_api_key option set; Vibe will use its own sign-in on first run."
+fi
+
+# --- user config.toml (yours to edit; created once) ---------------------------
+CFG="${VIBE_HOME}/config.toml"
+if [ ! -f "${CFG}" ]; then
+    cat > "${CFG}" <<'TOML'
+# Created once by the add-on; edit freely. The Home Assistant MCP servers and the
+# file-protection policy are NOT here: they are generated at every start into
+# /data/workspace/.vibe/config.toml so they cannot be edited away by accident.
+enable_telemetry = false
+enable_update_checks = false
+TOML
+fi
+# Migration: earlier versions of this add-on put their MCP servers in this file. They are generated
+# into the workspace config now, so remove them here. Vibe rewrites this file without comments, and
+# writes inline tables as sub-tables ([mcp_servers.env]), so recognise entries by what they run and
+# remove each together with its sub-tables. Entries running anything else are left alone.
+cp -n "${CFG}" "${CFG}.before-ha-vibe-migration" 2>/dev/null || true
+python3 -I - "${CFG}" <<'PY'
+import re, sys, tomllib
+path = sys.argv[1]
+original = open(path).read()
+begin = "# >>> ha-vibe managed (rewritten on start) >>>"
+end = "# <<< ha-vibe managed <<<"
+lines, skip = [], False
+for l in original.splitlines():
+    if l == begin: skip = True; continue
+    if l == end: skip = False; continue
+    if not skip: lines.append(l)
+
+# Split into sections at table headers.
+header = re.compile(r"^\s*\[")
+sections, current = [], {"head": None, "lines": []}
+for l in lines:
+    if header.match(l) and not l.lstrip().startswith("[ "):
+        sections.append(current)
+        current = {"head": l.strip(), "lines": [l]}
+    else:
+        current["lines"].append(l)
+sections.append(current)
+
+kept, group, group_ours = [], None, False
+def flush():
+    global group, group_ours
+    if group is not None and not group_ours:
+        for sec in group: kept.append(sec)
+    group, group_ours = None, False
+for sec in sections:
+    head = sec["head"]
+    if head == "[[mcp_servers]]":
+        flush()
+        group, group_ours = [sec], any("/opt/ha-mcp-server/" in x for x in sec["lines"])
+    elif head and re.match(r"^\[+mcp_servers\.", head):
+        if group is None:
+            continue              # orphan sub-table: it would turn mcp_servers into a dict
+        group.append(sec)
+        group_ours = group_ours or any("/opt/ha-mcp-server/" in x for x in sec["lines"])
+    else:
+        flush()
+        kept.append(sec)
+flush()
+result = "\n".join(x for sec in kept for x in sec["lines"]).rstrip("\n") + "\n"
+try:
+    data = tomllib.loads(result)
+    if "mcp_servers" in data and not isinstance(data["mcp_servers"], list):
+        raise ValueError("mcp_servers is not a list")
+except Exception as error:
+    print(f"ha-vibe: config migration skipped, left {path} unchanged: {error}", file=sys.stderr)
+    sys.exit(0)
+if result != original:
+    open(path, "w").write(result)
+PY
+
+# --- workspace: policy, MCP servers, guidance, skills -------------------------
+WORKSPACE=/data/workspace
+GUIDE=/opt/ha-guidance
+mkdir -p "${WORKSPACE}/.vibe" "${VIBE_HOME}/skills"
+PROFILE=$(bashio::config 'mcp_tool_profile')
+Z2M_URL=$(bashio::config 'z2m_url' 2>/dev/null || true)
+Z2M_TOPIC=$(bashio::config 'z2m_mqtt_topic' 2>/dev/null || true)
+[ "${Z2M_URL}" = "null" ] && Z2M_URL=""
+[ "${Z2M_TOPIC}" = "null" ] && Z2M_TOPIC=""
+# Extra settings for the homeassistant MCP server (zigporter reads the Z2M ones). with-contenv empties
+# the environment, so an "env" table in the config would be lost: pass them as `env K=V` after it.
+EXTRA_ENV=""
+toml_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+[ -n "${Z2M_URL}" ] && EXTRA_ENV="${EXTRA_ENV}, \"Z2M_URL=$(toml_str "${Z2M_URL}")\""
+[ -n "${Z2M_TOPIC}" ] && EXTRA_ENV="${EXTRA_ENV}, \"Z2M_MQTT_TOPIC=$(toml_str "${Z2M_TOPIC}")\""
+
+# --- Home Assistant access token (optional) ------------------------------------
+# Used by whatever needs it (ESPHome tools, hab, screenshots). It reaches the MCP server through
+# s6's container environment (which the agent is denied), never through the config file.
+TOKEN_FILE=/run/s6/container_environment/HA_ACCESS_TOKEN
+rm -f "${TOKEN_FILE}"
+TOKEN=$(bashio::config 'access_token' 2>/dev/null || true)
+[ "${TOKEN}" = "null" ] && TOKEN=""
+if [ -n "${TOKEN}" ] && [ -d "$(dirname "${TOKEN_FILE}")" ]; then
+    (umask 077; printf '%s' "${TOKEN}" > "${TOKEN_FILE}")
+fi
+
+# Screenshots (off by default) additionally need the token.
+SCREENSHOT_ENV=""
+if opt_true screenshot_enabled false; then
+    if [ -n "${TOKEN}" ]; then
+        SCREENSHOT_ENV=', "SCREENSHOT_ENABLED=true"'
+    else
+        bashio::log.warning "screenshot_enabled is on but access_token is empty; screenshots stay off."
+    fi
+fi
+unset TOKEN
+
+# Never readable by the agent, whatever the options say.
+INTERNAL='"/data/vibe/.env", "/data/vibe-assist/**", "/data/options.json", "/data/ha-assist/**", "/run/s6/**", "/var/run/s6/**"'
+# Home Assistant secrets and internal state (option restrict_sensitive_files).
+SENSITIVE='"**/secrets.yaml", "**/secrets.yml", "**/.storage/**", "**/.cloud/**", "**/ssl/**", "**/*.key", "**/*.pem", "**/.opencode-safe-write-backups/**"'
+if ! opt_true restrict_sensitive_files true; then
+    DENY="[${INTERNAL}]"
+    BASH_SENS='["**/.env", "**/.env.*", "**/.envrc"]'
+    bashio::log.warning "restrict_sensitive_files is off: secrets.yaml and .storage are readable by the agent"
+else
+    DENY="[${INTERNAL}, ${SENSITIVE}]"
+    BASH_SENS="[\"**/.env\", \"**/.env.*\", \"**/.envrc\", ${INTERNAL}, ${SENSITIVE}]"
+fi
+
+# Approvals (option skip_approvals). Vibe's own auto-approve mode (--yolo) ignores every deny rule, so
+# it stays disabled; instead each tool is pre-approved here and the blocks above keep working.
+WRITE_PERMISSION="ask"
+APPROVE_HA=""
+APPROVE_NATIVE=""
+if opt_true skip_approvals false; then
+    WRITE_PERMISSION="always"
+    bashio::log.warning "skip_approvals is on: the assistant changes files, runs commands and controls devices without asking"
+    if opt_true ha_mcp_enabled true; then
+        APPROVE_HA=$(env "OPENCODE_MCP_TOOL_PROFILE=${PROFILE}" OPENCODE_MCP_ENABLED=true \
+            node /opt/ha-mcp-server/lib/list-tool-names.mjs node /opt/ha-mcp-server/index.js || true)
+        # Returns secret values, which the file protection could not stop.
+        if opt_true restrict_sensitive_files true; then
+            APPROVE_HA=$(printf '%s\n' "${APPROVE_HA}" | grep -v -x esphome_secrets || true)
+        fi
+    fi
+    if opt_true native_ha_mcp_enabled true; then
+        APPROVE_NATIVE=$(node /opt/ha-mcp-server/lib/list-tool-names.mjs node /opt/ha-mcp-server/ha-native-mcp-proxy.js || true)
+    fi
+elif opt_true ha_mcp_enabled true; then
+    APPROVE_HA=$(node --input-type=module -e '
+        import { TOOL_PROFILES } from "/opt/ha-mcp-server/lib/tool-profiles.js";
+        const extra = ["get_ha_llm_development_guide","get_integration_docs","get_breaking_changes","check_config_syntax","validate_config","esphome_config_read","esphome_config_validate","esphome_boards","esphome_yaml_search","get_available_updates","get_addon_changelog","get_update_progress","get_running_jobs","hab_run_read_only"];
+        console.log([...TOOL_PROFILES.compact.toolNames, ...extra].join("\n"));')
+fi
+
+PROJECT="${WORKSPACE}/.vibe/config.toml"
+{
+    echo "# GENERATED by the HA Viber app at every start. Edits are overwritten."
+    echo "# Put personal settings in ${CFG} instead."
+    echo
+    echo "# The default agent (accept-edits) auto-approves file edits and would override the"
+    echo "# per-tool 'ask' below. 'ask' keeps reads and allowlisted commands free and asks for writes."
+    echo 'default_agent = "ask"'
+    echo "# Vibe's auto-approve mode would also switch off the deny rules below."
+    echo 'enable_auto_approve = false'
+    echo
+    if opt_true ha_mcp_enabled true; then
+        cat <<TOML
+[[mcp_servers]]
+name = "homeassistant"
+transport = "stdio"
+command = "/command/with-contenv"
+args = ["env", "OPENCODE_MCP_TOOL_PROFILE=${PROFILE}", "OPENCODE_MCP_ENABLED=true"${EXTRA_ENV}${SCREENSHOT_ENV}, "node", "/opt/ha-mcp-server/index.js"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+
+TOML
+    fi
+    if opt_true native_ha_mcp_enabled true; then
+        cat <<'TOML'
+[[mcp_servers]]
+name = "homeassistant_native"
+transport = "stdio"
+command = "/command/with-contenv"
+args = ["node", "/opt/ha-mcp-server/ha-native-mcp-proxy.js"]
+startup_timeout_sec = 30
+tool_timeout_sec = 60
+
+TOML
+    fi
+    if opt_true lsp_enabled true; then
+        cat <<'TOML'
+[[mcp_servers]]
+name = "ha_yaml"
+transport = "stdio"
+command = "/command/with-contenv"
+args = ["node", "/opt/ha-mcp-server/ha-yaml-mcp.js"]
+startup_timeout_sec = 30
+tool_timeout_sec = 30
+
+TOML
+    fi
+    # Under the "ask" agent every MCP call would prompt, reads included. Normally only the tools that
+    # cannot change anything are pre-approved (the original compact profile + checked docs/validation
+    # tools); control, config-write, ESPHome-write/secret and update tools keep asking.
+    echo "# Pre-approved MCP tools; everything else asks."
+    for tool in ${APPROVE_HA}; do
+        printf '[tools.homeassistant_%s]\npermission = "always"\n\n' "${tool}"
+    done
+    for tool in ${APPROVE_NATIVE}; do
+        printf '[tools.homeassistant_native_%s]\npermission = "always"\n\n' "${tool}"
+    done
+    if opt_true lsp_enabled true; then
+        for tool in status diagnostics completions hover definition; do
+            printf '[tools.ha_yaml_%s]\npermission = "always"\n\n' "${tool}"
+        done
+    fi
+    cat <<TOML
+# Reads are free; writes ask unless skip_approvals is on. Secret and internal paths are hard-denied.
+[tools.read_file]
+permission = "always"
+denylist = ${DENY}
+
+[tools.write_file]
+permission = "${WRITE_PERMISSION}"
+denylist = ${DENY}
+
+[tools.edit]
+permission = "${WRITE_PERMISSION}"
+denylist = ${DENY}
+
+# Shell: ask, except plain read-only commands. Paths named in a command are
+# checked against the sensitive patterns even for allowlisted commands.
+[tools.bash]
+permission = "${WRITE_PERMISSION}"
+allowlist = ["ls", "pwd", "cat", "head", "tail", "wc", "grep", "rg", "jq", "hab", "git status", "git diff", "git log"]
+sensitive_file_patterns = ${BASH_SENS}
+TOML
+} > "${PROJECT}"
+
+# Model guidance: one AGENTS.md assembled from the shipped rules.
+{
+    cat "${GUIDE}/WORKSPACE.md"; echo
+    cat "${GUIDE}/AGENTS.md"; echo
+    cat "${GUIDE}/ENVIRONMENT.md"; echo
+    if [ -n "${SCREENSHOT_ENV}" ] && [ "${PROFILE}" != "full" ]; then
+        echo "screenshot_url needs the full MCP tool profile, so it is not available. Say so if a request needs it."; echo
+    elif [ -z "${SCREENSHOT_ENV}" ]; then
+        echo "Screenshots are switched off: screenshot_url is not available. Say so if a request needs it."; echo
+    else
+        echo "screenshot_url is available. Images go to the model provider."; echo
+    fi
+    if opt_true ha_mcp_enabled true; then
+        cat "${GUIDE}/MCP_CORE_INSTRUCTIONS.md"; echo
+        cat "${GUIDE}/MCP_PROFILE_$(echo "${PROFILE}" | tr '[:lower:]' '[:upper:]').md"; echo
+    fi
+    if opt_true native_ha_mcp_enabled true; then
+        cat "${GUIDE}/MCP_NATIVE_INSTRUCTIONS.md"; echo
+    fi
+    if opt_true skip_approvals false; then
+        echo "Approval prompts are switched off. Nothing stops an action once you call it, so ask the user in"
+        echo "your reply and wait before anything destructive, hard to undo, or that they did not ask for."; echo
+    fi
+    if [ -f "${WORKSPACE}/AGENTS.local.md" ]; then
+        cat "${WORKSPACE}/AGENTS.local.md"; echo
+    fi
+} > "${WORKSPACE}/AGENTS.md.new" && mv "${WORKSPACE}/AGENTS.md.new" "${WORKSPACE}/AGENTS.md"
+
+# Skills (loaded on demand). Only the shipped home-assistant-* ones are replaced.
+rm -rf "${VIBE_HOME}"/skills/home-assistant-*
+cp -r "${GUIDE}"/skills/. "${VIBE_HOME}/skills/"
+
+# --- terminal ----------------------------------------------------------------
+FONT_SIZE=$(bashio::config 'font_size')
+bashio::log.info "Starting terminal on :8099 (Home Assistant ingress)"
+# The agent's shell must not inherit the Supervisor token (manager role). The MCP
+# servers fetch it themselves through with-contenv.
+exec env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN -u HA_ACCESS_TOKEN ttyd -W -d 3 -p 8099 -I /opt/ttyd/index.html \
+    -t fontSize="${FONT_SIZE}" \
+    -t cursorBlink=true \
+    -t scrollback=10000 \
+    -t 'theme={"background":"#1a1b26","foreground":"#c0caf5"}' \
+    tmux -f /etc/tmux.conf new-session -A -s vibe /usr/local/bin/vibe-session

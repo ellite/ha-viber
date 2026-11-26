@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Runs inside tmux: start Vibe in the isolated workspace (AGENTS.md + project policy
+# live there); the Home Assistant config is added as an extra directory.
+cd /data/workspace 2>/dev/null || cd /data
+vibe --agent ask --trust --add-dir /homeassistant "$@"
+code=$?
+echo
+echo "Vibe exited (code ${code}). Press Enter to restart, or Ctrl+D to close."
+read -r _ || exit 0
+exec "$0" "$@"

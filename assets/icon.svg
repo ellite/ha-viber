@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#ff8a1f"/>
+  <!-- head -->
+  <path fill="#1d1b26" d="M112 96 Q118 84 132 92 L206 156 Q256 142 306 156 L380 92 Q394 84 400 96 L418 232 Q440 268 440 306 C440 388 358 436 256 436 S72 388 72 306 Q72 268 94 232 Z"/>
+  <!-- inner ears -->
+  <path fill="#ff6f91" d="M133 133 L180 175 Q151 190 126 219 Z M379 133 L332 175 Q361 190 386 219 Z"/>
+  <!-- eyes -->
+  <ellipse cx="184" cy="288" rx="40" ry="44" fill="#ffd93d"/>
+  <ellipse cx="328" cy="288" rx="40" ry="44" fill="#ffd93d"/>
+  <ellipse cx="184" cy="290" rx="13" ry="35" fill="#1d1b26"/>
+  <ellipse cx="328" cy="290" rx="13" ry="35" fill="#1d1b26"/>
+  <circle cx="196" cy="272" r="9" fill="#fff"/>
+  <circle cx="340" cy="272" r="9" fill="#fff"/>
+  <!-- nose and mouth -->
+  <path fill="#ff6f91" d="M240 345 H272 Q278 347 274 353 L261 366 Q256 370 251 366 L238 353 Q234 347 240 345 Z"/>
+  <path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M256 368 Q252 391 227 386 M256 368 Q260 391 285 386"/>
+  <!-- whiskers -->
+  <path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85" d="M148 350 L50 338 M150 374 L56 394 M364 350 L462 338 M362 374 L456 394"/>
+</svg>

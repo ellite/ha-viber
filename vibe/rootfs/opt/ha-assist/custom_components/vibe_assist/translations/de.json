@@ -1,0 +1,118 @@
+{
+  "title": "HA Viber Assist",
+  "config": {
+    "initiate_flow": {
+      "user": "App-Verbindung hinzufügen"
+    },
+    "step": {
+      "supervisor": {
+        "title": "HA Viber App suchen",
+        "description": "Schalten Sie in der Konfiguration der HA Viber App „Assist-Integration aktivieren“ ein und starten Sie die App neu. Starten Sie Home Assistant Core nach dem Installieren oder Aktualisieren der Integration neu. Wählen Sie die gefundene App aus; Verbindungsdaten und Zugangsdaten werden automatisch ausgetauscht.",
+        "data": {
+          "addon_slug": "HA Viber App"
+        }
+      },
+      "choose_entity": {
+        "title": "HA Viber Assist einrichten",
+        "description": "Sie können von jedem Typ eines hinzufügen, nacheinander. Wählen Sie jetzt das erste; das andere fügen Sie später auf der Seite der Integration HA Viber Assist hinzu.",
+        "menu_options": {
+          "conversation": "Konversationsagent",
+          "ai_task_data": "KI-Datenaufgabe"
+        },
+        "menu_option_descriptions": {
+          "conversation": "Sprach- oder Textunterhaltungen über Assist, optional mit Steuerung von Home Assistant.",
+          "ai_task_data": "Text oder strukturierte Daten für Automatisierungen und Skripte erzeugen, etwa Zusammenfassungen oder Einordnungen."
+        }
+      },
+      "hassio_confirm": {
+        "title": "HA Viber Assist verbinden",
+        "description": "Bestätigen Sie, um automatisch mit dieser App zu koppeln. Es muss weder eine URL noch ein Schlüssel kopiert werden. Beim Anbieter können Kosten anfallen. Wählen Sie danach ein Modell und für Unterhaltungen die erlaubten Home-Assistant-APIs; keine API ist vorausgewählt. Bei einer bestehenden Verbindung erneuert die Bestätigung den Kopplungsschlüssel."
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zur App. Prüfen Sie, ob „Assist-Integration aktivieren“ eingeschaltet ist, der Mistral-API-Schlüssel gesetzt ist und die App läuft, und versuchen Sie es erneut.",
+      "invalid_auth": "Kopplungsschlüssel abgelehnt oder widerrufen.",
+      "no_models": "Mistral hat keine Chatmodelle zurückgegeben. Prüfen Sie den Mistral-API-Schlüssel in der Konfiguration der HA Viber App und versuchen Sie es erneut.",
+      "supervisor_unavailable": "Die Erkennung durch den Supervisor ist vorübergehend nicht verfügbar. Versuchen Sie es erneut, wenn der Supervisor bereit ist.",
+      "no_apps": "Keine bereite HA Viber Assist App gefunden. Schalten Sie „Assist-Integration aktivieren“ ein, prüfen Sie das App-Protokoll und versuchen Sie es nach dem Start der App erneut.",
+      "discovery_expired": "Die automatische Kopplungsanfrage ist abgelaufen. Senden Sie erneut, um aktuelle Erkennungsdaten abzurufen."
+    },
+    "abort": {
+      "already_configured": "Die Verbindung zu dieser App ist bereits eingerichtet. Um die andere Entität hinzuzufügen, öffnen Sie [HA Viber Assist](/config/integrations/integration/vibe_assist) unter Einstellungen → Geräte & Dienste und wählen Sie **Konversationsagent hinzufügen** oder **KI-Datenaufgabe hinzufügen**. Beide nutzen die bestehende Verbindung.",
+      "supervisor_unavailable": "Die Erkennung durch den Supervisor ist vorübergehend nicht verfügbar.",
+      "no_apps": "Die HA Viber App ist noch nicht bereit für die automatische Einrichtung. Prüfen Sie die Assist-Option und das Installationsprotokoll.",
+      "legacy_pairing": "Entfernen Sie diesen alten, manuell gekoppelten Eintrag und richten Sie dann die erkannte HA Viber App ein."
+    }
+  },
+  "config_subentries": {
+    "conversation": {
+      "entry_type": "Konversationsagent",
+      "initiate_flow": {
+        "user": "Konversationsagent hinzufügen",
+        "reconfigure": "Konversationsagent neu konfigurieren"
+      },
+      "step": {
+        "user": {
+          "title": "Einen Konversationsagenten hinzufügen",
+          "description": "Wählen Sie nur die KI-Werkzeuge, die dieser Agent braucht. Standardmäßig ist keines ausgewählt. Die Gerätesteuerung (Assist) beachtet die freigegebenen Entitäten. Ab HA 2026.11 erfordern die Home-Assistant-Werkzeuge einen Administrator und sind nicht auf freigegebene Entitäten beschränkt.",
+          "data": {
+            "model": "Modell",
+            "llm_hass_api": "KI-Werkzeuge",
+            "prompt": "Anweisungen"
+          }
+        },
+        "reconfigure": {
+          "title": "Konversationsagent konfigurieren",
+          "description": "Die Gerätesteuerung (Assist) beachtet die freigegebenen Entitäten. Die Home-Assistant-Werkzeuge erfordern einen Administrator und sind nicht auf freigegebene Entitäten beschränkt.",
+          "data": {
+            "model": "Modell",
+            "llm_hass_api": "KI-Werkzeuge",
+            "prompt": "Anweisungen"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "Wählen Sie ein Modell mit Werkzeugunterstützung, wenn Sie APIs auswählen.",
+        "unknown_api": "Eine ausgewählte API ist nicht mehr registriert."
+      },
+      "abort": {
+        "already_configured": "Für diese Verbindung ist bereits ein Konversationsagent eingerichtet. Über „Konfigurieren“ ändern Sie Modell, Anweisungen oder Home-Assistant-APIs. Sie können außerdem eine KI-Datenaufgabe hinzufügen.",
+        "entry_not_loaded": "Laden Sie zuerst die App-Verbindung.",
+        "invalid_auth": "Erneuern Sie den Kopplungsschlüssel.",
+        "cannot_connect": "Keine Verbindung zur App."
+      }
+    },
+    "ai_task_data": {
+      "entry_type": "KI-Datenaufgabe",
+      "initiate_flow": {
+        "user": "KI-Datenaufgabe hinzufügen",
+        "reconfigure": "KI-Datenaufgabe neu konfigurieren"
+      },
+      "step": {
+        "user": {
+          "title": "Eine KI-Datenaufgabe hinzufügen",
+          "description": "Text oder schemageprüftes JSON erzeugen. Anhänge und Bilderzeugung werden nicht unterstützt.",
+          "data": {
+            "model": "Modell"
+          }
+        },
+        "reconfigure": {
+          "title": "KI-Datenaufgabe konfigurieren",
+          "data": {
+            "model": "Modell"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "Wählen Sie ein verfügbares Modell.",
+        "unknown_api": "Eine ausgewählte API ist nicht mehr registriert."
+      },
+      "abort": {
+        "already_configured": "Für diese Verbindung ist bereits eine KI-Datenaufgabe eingerichtet. Über „Konfigurieren“ ändern Sie das Modell. Sie können außerdem einen Konversationsagenten für Assist hinzufügen.",
+        "entry_not_loaded": "Laden Sie zuerst die App-Verbindung.",
+        "invalid_auth": "Erneuern Sie den Kopplungsschlüssel.",
+        "cannot_connect": "Keine Verbindung zur App."
+      }
+    }
+  }
+}

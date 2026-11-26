@@ -1,0 +1,59 @@
+---
+name: "HA Viber"
+description: "Mistral Vibe CLI in your sidebar, wired to Home Assistant via MCP"
+version: "1.0.0"
+url: "https://github.com/ellite/ha-viber"
+slug: "ha_vibe"
+arch:
+  - aarch64
+  - amd64
+startup: application
+init: false
+
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_icon: mdi:cat
+panel_title: Viber
+
+map:
+  - type: homeassistant_config
+    read_only: false
+
+hassio_api: true
+hassio_role: manager
+homeassistant_api: true
+apparmor: false
+discovery:
+  - vibe_assist
+
+options:
+  mistral_api_key: ""
+  font_size: 14
+  mcp_tool_profile: "full"
+  ha_mcp_enabled: true
+  native_ha_mcp_enabled: true
+  lsp_enabled: true
+  z2m_url: ""
+  z2m_mqtt_topic: "zigbee2mqtt"
+  restrict_sensitive_files: true
+  skip_approvals: false
+  assist_enabled: false
+  screenshot_enabled: false
+  access_token: ""
+  assist_vibe_model: ""
+schema:
+  mistral_api_key: password?
+  font_size: int(10,24)
+  mcp_tool_profile: list(compact|configuration|full)
+  ha_mcp_enabled: bool
+  native_ha_mcp_enabled: bool
+  restrict_sensitive_files: bool
+  skip_approvals: bool
+  assist_enabled: bool
+  lsp_enabled: bool
+  z2m_url: str?
+  z2m_mqtt_topic: str?
+  assist_vibe_model: str?
+  screenshot_enabled: bool
+  access_token: password?

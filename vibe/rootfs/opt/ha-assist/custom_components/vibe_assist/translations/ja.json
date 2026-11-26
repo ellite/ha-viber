@@ -1,0 +1,118 @@
+{
+  "title": "HA Viber Assist",
+  "config": {
+    "initiate_flow": {
+      "user": "アプリ接続を追加"
+    },
+    "step": {
+      "supervisor": {
+        "title": "HA Viber アプリを検索",
+        "description": "HA Viber アプリの設定で「Assist 統合を有効にする」をオンにしてアプリを再起動してください。連携用の統合をインストールまたは更新した後は Home Assistant Core を再起動してください。検出されたアプリを選択すると、接続情報と認証情報は自動で交換されます。",
+        "data": {
+          "addon_slug": "HA Viber アプリ"
+        }
+      },
+      "choose_entity": {
+        "title": "HA Viber Assist のセットアップ",
+        "description": "各タイプを 1 つずつ追加できます。まず 1 つ目を選んでください。もう一方は後から HA Viber Assist 統合のページで追加できます。",
+        "menu_options": {
+          "conversation": "会話エージェント",
+          "ai_task_data": "AI データタスク"
+        },
+        "menu_option_descriptions": {
+          "conversation": "Assist による音声またはテキストの会話。Home Assistant の操作も任意で可能です。",
+          "ai_task_data": "要約や分類など、オートメーションやスクリプト向けのテキストや構造化データを生成します。"
+        }
+      },
+      "hassio_confirm": {
+        "title": "HA Viber Assist を接続",
+        "description": "確認すると、このアプリと自動でペアリングします。URL やキーのコピーは不要です。プロバイダーの料金が発生する場合があります。次にモデルを選び、会話の場合は許可する Home Assistant API を選んでください。初期状態ではどの API も選択されていません。既存の接続の場合、確認するとペアリングキーが更新されます。"
+      }
+    },
+    "error": {
+      "cannot_connect": "アプリに接続できません。「Assist 統合を有効にする」がオンで、Mistral API キーが設定され、アプリが実行中であることを確認してから再試行してください。",
+      "invalid_auth": "ペアリングキーが拒否されたか、無効化されています。",
+      "no_models": "Mistral からチャットモデルが返されませんでした。HA Viber アプリ設定の Mistral API キーを確認して再試行してください。",
+      "supervisor_unavailable": "Supervisor の検出機能が一時的に利用できません。Supervisor の準備ができてから再試行してください。",
+      "no_apps": "準備ができた HA Viber Assist アプリが見つかりません。「Assist 統合を有効にする」をオンにし、アプリのログを確認して、起動後に再試行してください。",
+      "discovery_expired": "自動ペアリング要求の期限が切れました。もう一度送信して新しい検出情報を取得してください。"
+    },
+    "abort": {
+      "already_configured": "このアプリ接続は設定済みです。もう一方のエンティティを追加するには、「設定 → デバイスとサービス」で [HA Viber Assist](/config/integrations/integration/vibe_assist) を開き、**会話エージェントを追加** または **AI データタスクを追加** を選んでください。両方とも既存の接続を共有します。",
+      "supervisor_unavailable": "Supervisor の検出機能が一時的に利用できません。",
+      "no_apps": "HA Viber アプリは自動セットアップの準備ができていません。Assist のオプションとインストールのログを確認してください。",
+      "legacy_pairing": "手動でペアリングした古い統合エントリを削除してから、検出された HA Viber アプリを設定してください。"
+    }
+  },
+  "config_subentries": {
+    "conversation": {
+      "entry_type": "会話エージェント",
+      "initiate_flow": {
+        "user": "会話エージェントを追加",
+        "reconfigure": "会話エージェントを再設定"
+      },
+      "step": {
+        "user": {
+          "title": "会話エージェントを追加",
+          "description": "このエージェントに必要な AI ツールだけを選んでください。初期状態では何も選択されていません。機器の操作（Assist）は公開したエンティティの設定に従います。HA 2026.11 以降では、Home Assistant のツールには管理者権限が必要で、公開したエンティティに限定されません。",
+          "data": {
+            "model": "モデル",
+            "llm_hass_api": "AI ツール",
+            "prompt": "指示"
+          }
+        },
+        "reconfigure": {
+          "title": "会話エージェントを設定",
+          "description": "機器の操作（Assist）は公開したエンティティの設定に従います。Home Assistant のツールには管理者権限が必要で、公開したエンティティに限定されません。",
+          "data": {
+            "model": "モデル",
+            "llm_hass_api": "AI ツール",
+            "prompt": "指示"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "API を選択する場合は、ツールに対応したモデルを選んでください。",
+        "unknown_api": "選択した API の一つは登録されていません。"
+      },
+      "abort": {
+        "already_configured": "このアプリ接続には会話エージェントが設定済みです。「設定」ボタンでモデル、指示、Home Assistant API を変更してください。AI データタスクも 1 つ追加できます。",
+        "entry_not_loaded": "先にアプリ接続を読み込んでください。",
+        "invalid_auth": "ペアリングキーを更新してください。",
+        "cannot_connect": "アプリに接続できません。"
+      }
+    },
+    "ai_task_data": {
+      "entry_type": "AI データタスク",
+      "initiate_flow": {
+        "user": "AI データタスクを追加",
+        "reconfigure": "AI データタスクを再設定"
+      },
+      "step": {
+        "user": {
+          "title": "AI データタスクを追加",
+          "description": "テキスト、またはスキーマで検証された JSON を生成します。添付ファイルと画像生成には対応していません。",
+          "data": {
+            "model": "モデル"
+          }
+        },
+        "reconfigure": {
+          "title": "AI データタスクを設定",
+          "data": {
+            "model": "モデル"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "利用可能なモデルを選んでください。",
+        "unknown_api": "選択した API の一つは登録されていません。"
+      },
+      "abort": {
+        "already_configured": "このアプリ接続には AI データタスクが設定済みです。「設定」ボタンでモデルを変更してください。Assist 用の会話エージェントも 1 つ追加できます。",
+        "entry_not_loaded": "先にアプリ接続を読み込んでください。",
+        "invalid_auth": "ペアリングキーを更新してください。",
+        "cannot_connect": "アプリに接続できません。"
+      }
+    }
+  }
+}

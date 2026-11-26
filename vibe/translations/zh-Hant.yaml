@@ -1,0 +1,43 @@
+configuration:
+  mistral_api_key:
+    name: "Mistral API 金鑰"
+    description: "供 Vibe CLI 和 HA Viber Assist 使用。留空則在首次執行時從終端機登入（Assist 需要在此填入金鑰）。"
+  font_size:
+    name: "終端機字型大小"
+    description: "終端機中的文字大小，範圍 10 到 24。"
+  mcp_tool_profile:
+    name: "Home Assistant 工具設定檔"
+    description: "compact：僅診斷。configuration：增加文件、驗證和安全的設定寫入。full：全部功能，包括裝置控制、更新和螢幕截圖。"
+  ha_mcp_enabled:
+    name: "Home Assistant 工具"
+    description: "內建的 Home Assistant MCP 伺服器。關閉後會移除其工具。"
+  native_ha_mcp_enabled:
+    name: "Home Assistant 原生 MCP"
+    description: "連線到 Home Assistant 本身的 MCP Server 整合，該整合需先在 Home Assistant 中完成設定。"
+  restrict_sensitive_files:
+    name: "保護敏感檔案"
+    description: "阻止檔案工具讀取或修改 secrets.yaml、.storage、.cloud、ssl、金鑰和憑證檔案。你核准執行的 shell 命令無法完全受此限制。"
+  skip_approvals:
+    name: "略過核准提示"
+    description: "助理無需詢問即可修改檔案、執行命令和控制裝置。檔案工具仍無法存取受保護的檔案，但命令仍可能間接存取。請謹慎使用。"
+  lsp_enabled:
+    name: "YAML 檢查"
+    description: "為助理提供 Home Assistant YAML 的診斷、自動完成和懸停說明。"
+  z2m_url:
+    name: "Zigbee2MQTT 位址"
+    description: "僅用於 zigporter 搭配 Zigbee2MQTT。填入 Zigbee2MQTT 網頁介面的位址，例如 http://45df7312-zigbee2mqtt:8099"
+  z2m_mqtt_topic:
+    name: "Zigbee2MQTT 主題"
+    description: "Zigbee2MQTT 的 MQTT 基本主題，通常為 zigbee2mqtt。"
+  assist_enabled:
+    name: "啟用 Assist 整合"
+    description: "將 HA Viber Assist 整合安裝到 custom_components。之後需重新啟動 Home Assistant Core。"
+  assist_vibe_model:
+    name: "vibe/default 使用的模型"
+    description: "當 Assist 實體設為 vibe/default 時使用的 Vibe 模型別名。留空則使用 Vibe 的預設模型。"
+  screenshot_enabled:
+    name: "螢幕截圖"
+    description: "允許助理擷取 Home Assistant 頁面的畫面。需要存取權杖和 full 設定檔。圖片會傳送給 Mistral。"
+  access_token:
+    name: "長期存取權杖"
+    description: "ESPHome 工具和螢幕截圖需要使用。在個人資料的「安全性」中建立。它擁有與建立者相同的權限。"

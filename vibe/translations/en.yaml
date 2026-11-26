@@ -1,0 +1,43 @@
+configuration:
+  mistral_api_key:
+    name: Mistral API key
+    description: Used by the Vibe CLI and by HA Viber Assist. Leave empty to sign in from the terminal on first run (Assist needs the key here).
+  font_size:
+    name: Terminal font size
+    description: Text size in the terminal, from 10 to 24.
+  mcp_tool_profile:
+    name: Home Assistant tool profile
+    description: "compact: diagnostics only. configuration: adds documentation, validation and safe config writes. full: everything, including device control, updates and screenshots."
+  ha_mcp_enabled:
+    name: Home Assistant tools
+    description: The bundled Home Assistant MCP server. Switch off to remove its tools.
+  native_ha_mcp_enabled:
+    name: Home Assistant native MCP
+    description: Connects to Home Assistant's own MCP Server integration, which must be set up in Home Assistant.
+  restrict_sensitive_files:
+    name: Protect sensitive files
+    description: Stops the file tools reading or changing secrets.yaml, .storage, .cloud, ssl, key and certificate files. A shell command you approve is not fully covered.
+  skip_approvals:
+    name: "Skip approval prompts"
+    description: "The assistant changes files, runs commands and controls devices without asking. Protected files stay blocked from the file tools, but a command can still reach them indirectly. Use with care."
+  lsp_enabled:
+    name: YAML checks
+    description: Home Assistant YAML diagnostics, completions and hover help for the assistant.
+  z2m_url:
+    name: Zigbee2MQTT address
+    description: "Only for zigporter with Zigbee2MQTT. The address of the Zigbee2MQTT web interface, for example http://45df7312-zigbee2mqtt:8099"
+  z2m_mqtt_topic:
+    name: Zigbee2MQTT topic
+    description: The Zigbee2MQTT base MQTT topic. Usually zigbee2mqtt.
+  assist_enabled:
+    name: Enable Assist integration
+    description: Installs the HA Viber Assist integration into custom_components. Restart Home Assistant Core afterwards.
+  assist_vibe_model:
+    name: Model for vibe/default
+    description: Vibe model alias used when an Assist entity is set to vibe/default. Leave empty for Vibe's default.
+  screenshot_enabled:
+    name: Screenshots
+    description: Lets the assistant take pictures of Home Assistant pages. Needs the access token and the full profile. Pictures are sent to Mistral.
+  access_token:
+    name: Long-lived access token
+    description: Needed for ESPHome tools and screenshots. Create it in your profile under Security. It has the same rights as the user who created it.

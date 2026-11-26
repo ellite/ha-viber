@@ -1,0 +1,29 @@
+#!/command/with-contenv bashio
+# HA Viber Assist: installs the HA companion integration and serves a Mistral-backed
+# conversation/AI-task adapter on :8768 (internal Supervisor network only).
+set -e
+umask 077
+withdraw_discovery() {
+    /usr/bin/env -i PATH="${PATH}" HOME=/data SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN:-}" \
+        node /opt/ha-assist/assist-main.js --withdraw || true
+}
+if [ "$(bashio::config 'assist_enabled' 2>/dev/null)" != "true" ]; then
+    withdraw_discovery
+    exec sleep infinity
+fi
+KEY=$(bashio::config 'mistral_api_key')
+if ! bashio::var.has_value "${KEY}"; then
+    bashio::log.warning "HA Viber Assist needs the mistral_api_key option (browser sign-in cannot be used here)."
+    withdraw_discovery
+    exec sleep infinity
+fi
+# A conflict must only stop Assist, never overwrite a manual integration.
+if ! python3 /opt/ha-assist/install.py; then
+    withdraw_discovery
+    exec sleep infinity
+fi
+VIBE_MODEL=$(bashio::config 'assist_vibe_model' 2>/dev/null || true)
+[ "${VIBE_MODEL}" = "null" ] && VIBE_MODEL=""
+exec /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/data \
+    SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN:-}" MISTRAL_API_KEY="${KEY}" ASSIST_VIBE_MODEL="${VIBE_MODEL}" \
+    node /opt/ha-assist/assist-main.js

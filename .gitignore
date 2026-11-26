@@ -1,0 +1,105 @@
+# AI assistant instructions, settings and caches
+AGENTS.md
+AGENTS.*.md
+CLAUDE.md
+CLAUDE.*.md
+GEMINI.md
+QWEN.md
+.claude/
+.agents/
+.codex/
+.gemini/
+.vibe/
+.opencode/
+.cursor/
+.cursorrules
+.cursorignore
+.windsurf/
+.windsurfrules
+.clinerules
+.roo/
+.continue/
+.aider*
+.github/copilot-instructions.md
+.github/instructions/
+.mcp.json
+# ...but the guidance the app ships to its own assistant is part of the project
+!vibe/rootfs/opt/ha-guidance/AGENTS.md
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.npmrc
+.pypirc
+.netrc
+
+# Home Assistant and add-on data copied here while debugging
+secrets.yaml
+options.json
+.storage/
+.cloud/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Caches and build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.npm/
+coverage/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+*.tsbuildinfo
+
+# Logs and temporary files
+*.log
+logs/
+npm-debug.log*
+yarn-error.log*
+*.pid
+tmp/
+*.tmp
+*.bak
+*.orig
+*.rej
+*.patch.bak
+*~
+*.swp
+*.swo
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.directory
+@eaDir/

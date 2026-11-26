@@ -1,0 +1,118 @@
+{
+  "title": "HA Viber Assist",
+  "config": {
+    "initiate_flow": {
+      "user": "添加应用连接"
+    },
+    "step": {
+      "supervisor": {
+        "title": "查找 HA Viber 应用",
+        "description": "在 HA Viber 应用配置中打开“启用 Assist 集成”，然后重启应用。安装或更新配套集成后请重启 Home Assistant Core。选择发现的应用；连接信息和凭据会自动交换。",
+        "data": {
+          "addon_slug": "HA Viber 应用"
+        }
+      },
+      "choose_entity": {
+        "title": "设置 HA Viber Assist",
+        "description": "每种类型可以各添加一个，一次添加一个。现在先选择第一个；另一个可稍后在 HA Viber Assist 集成页面添加。",
+        "menu_options": {
+          "conversation": "对话代理",
+          "ai_task_data": "AI 数据任务"
+        },
+        "menu_option_descriptions": {
+          "conversation": "通过 Assist 进行语音或文字对话，可选控制 Home Assistant。",
+          "ai_task_data": "为自动化和脚本生成文本或结构化数据，例如摘要或分类。"
+        }
+      },
+      "hassio_confirm": {
+        "title": "连接 HA Viber Assist",
+        "description": "确认后将自动与此应用配对，无需复制任何网址或密钥。可能产生服务商费用。接下来请选择模型；对于对话功能，还需选择允许使用的 Home Assistant API，默认不选中任何 API。对于现有连接，确认将更新其配对密钥。"
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接到应用。请确认已打开“启用 Assist 集成”、已设置 Mistral API 密钥且应用正在运行，然后重试。",
+      "invalid_auth": "配对密钥被拒绝或已吊销。",
+      "no_models": "Mistral 未返回任何对话模型。请检查 HA Viber 应用配置中的 Mistral API 密钥，然后重试。",
+      "supervisor_unavailable": "Supervisor 发现功能暂时不可用。请在 Supervisor 就绪后重试。",
+      "no_apps": "未找到就绪的 HA Viber Assist 应用。请打开“启用 Assist 集成”，查看应用日志，并在应用启动后重试。",
+      "discovery_expired": "自动配对请求已过期。请再次提交以获取新的发现信息。"
+    },
+    "abort": {
+      "already_configured": "此应用连接已设置。要添加另一种实体，请在“设置 → 设备与服务”中打开 [HA Viber Assist](/config/integrations/integration/vibe_assist)，然后选择 **添加对话代理** 或 **添加 AI 数据任务**。两者共用现有连接。",
+      "supervisor_unavailable": "Supervisor 发现功能暂时不可用。",
+      "no_apps": "HA Viber 应用尚未准备好自动设置。请检查其 Assist 选项和安装日志。",
+      "legacy_pairing": "请删除这个旧的手动配对集成条目，然后配置发现到的 HA Viber 应用。"
+    }
+  },
+  "config_subentries": {
+    "conversation": {
+      "entry_type": "对话代理",
+      "initiate_flow": {
+        "user": "添加对话代理",
+        "reconfigure": "重新配置对话代理"
+      },
+      "step": {
+        "user": {
+          "title": "添加对话代理",
+          "description": "仅选择此代理需要的 AI 工具，默认不选中任何工具。设备控制（Assist）遵循已公开实体的设置。在 HA 2026.11 及以上版本中，Home Assistant 工具需要管理员权限，且不限于已公开的实体。",
+          "data": {
+            "model": "模型",
+            "llm_hass_api": "AI 工具",
+            "prompt": "指令"
+          }
+        },
+        "reconfigure": {
+          "title": "配置对话代理",
+          "description": "设备控制（Assist）遵循已公开实体的设置。Home Assistant 工具需要管理员权限，且不限于已公开的实体。",
+          "data": {
+            "model": "模型",
+            "llm_hass_api": "AI 工具",
+            "prompt": "指令"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "选择 API 时请选用支持工具的模型。",
+        "unknown_api": "所选的某个 API 已不再注册。"
+      },
+      "abort": {
+        "already_configured": "此应用连接已设置过对话代理。请用它的“配置”按钮修改模型、指令或 Home Assistant API。你还可以添加一个 AI 数据任务。",
+        "entry_not_loaded": "请先加载应用连接。",
+        "invalid_auth": "请更新配对密钥。",
+        "cannot_connect": "无法连接到应用。"
+      }
+    },
+    "ai_task_data": {
+      "entry_type": "AI 数据任务",
+      "initiate_flow": {
+        "user": "添加 AI 数据任务",
+        "reconfigure": "重新配置 AI 数据任务"
+      },
+      "step": {
+        "user": {
+          "title": "添加 AI 数据任务",
+          "description": "生成文本或经架构校验的 JSON。不支持附件和图像生成。",
+          "data": {
+            "model": "模型"
+          }
+        },
+        "reconfigure": {
+          "title": "配置 AI 数据任务",
+          "data": {
+            "model": "模型"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "请选择可用的模型。",
+        "unknown_api": "所选的某个 API 已不再注册。"
+      },
+      "abort": {
+        "already_configured": "此应用连接已设置过 AI 数据任务。请用它的“配置”按钮修改模型。你还可以为 Assist 添加一个对话代理。",
+        "entry_not_loaded": "请先加载应用连接。",
+        "invalid_auth": "请更新配对密钥。",
+        "cannot_connect": "无法连接到应用。"
+      }
+    }
+  }
+}

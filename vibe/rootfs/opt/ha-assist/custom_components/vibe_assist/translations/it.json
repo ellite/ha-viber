@@ -1,0 +1,118 @@
+{
+  "title": "HA Viber Assist",
+  "config": {
+    "initiate_flow": {
+      "user": "Aggiungi connessione all'app"
+    },
+    "step": {
+      "supervisor": {
+        "title": "Trova l'app HA Viber",
+        "description": "Attiva Abilita l'integrazione Assist nella configurazione dell'app HA Viber e riavvia l'app. Riavvia Home Assistant Core dopo aver installato o aggiornato l'integrazione di supporto. Seleziona l'app rilevata: i dati di connessione e le credenziali vengono scambiati automaticamente.",
+        "data": {
+          "addon_slug": "App HA Viber"
+        }
+      },
+      "choose_entity": {
+        "title": "Configura HA Viber Assist",
+        "description": "Puoi aggiungere un elemento per tipo, uno alla volta. Scegli ora il primo; potrai aggiungere l'altro in seguito dalla pagina dell'integrazione HA Viber Assist.",
+        "menu_options": {
+          "conversation": "Agente di conversazione",
+          "ai_task_data": "Attività dati AI"
+        },
+        "menu_option_descriptions": {
+          "conversation": "Conversazioni vocali o testuali tramite Assist, con controllo facoltativo di Home Assistant.",
+          "ai_task_data": "Genera testo o dati strutturati per automazioni e script, come riassunti o classificazioni."
+        }
+      },
+      "hassio_confirm": {
+        "title": "Collega HA Viber Assist",
+        "description": "Conferma per abbinare automaticamente questa app. Non serve copiare URL o chiavi. Potrebbero applicarsi costi del fornitore. Poi scegli un modello e, per le conversazioni, le API di Home Assistant da consentire; nessuna API è selezionata automaticamente. Per una connessione esistente, la conferma rinnova la chiave di abbinamento."
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossibile collegarsi all'app. Verifica che Abilita l'integrazione Assist sia attivo, che la chiave API Mistral sia impostata e che l'app sia in esecuzione, poi riprova.",
+      "invalid_auth": "Chiave di abbinamento rifiutata o revocata.",
+      "no_models": "Mistral non ha restituito alcun modello di chat. Controlla la chiave API Mistral nella configurazione dell'app HA Viber, poi riprova.",
+      "supervisor_unavailable": "Il rilevamento di Supervisor è temporaneamente non disponibile. Riprova quando Supervisor è pronto.",
+      "no_apps": "Nessuna app HA Viber Assist pronta. Attiva Abilita l'integrazione Assist, controlla il log dell'app e riprova dopo che l'app si è avviata.",
+      "discovery_expired": "La richiesta di abbinamento automatico è scaduta. Invia di nuovo per ottenere informazioni di rilevamento aggiornate."
+    },
+    "abort": {
+      "already_configured": "Questa connessione all'app è già configurata. Per aggiungere l'altra entità, apri [HA Viber Assist](/config/integrations/integration/vibe_assist) in Impostazioni → Dispositivi e servizi, poi scegli **Aggiungi agente di conversazione** o **Aggiungi attività dati AI**. Entrambi condividono la connessione esistente.",
+      "supervisor_unavailable": "Il rilevamento di Supervisor è temporaneamente non disponibile.",
+      "no_apps": "L'app HA Viber non è pronta per la configurazione automatica. Controlla l'opzione Assist e il log di installazione.",
+      "legacy_pairing": "Rimuovi questa vecchia voce di integrazione abbinata manualmente, poi configura l'app HA Viber rilevata."
+    }
+  },
+  "config_subentries": {
+    "conversation": {
+      "entry_type": "Agente di conversazione",
+      "initiate_flow": {
+        "user": "Aggiungi agente di conversazione",
+        "reconfigure": "Riconfigura agente di conversazione"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi un agente di conversazione",
+          "description": "Seleziona solo gli strumenti AI necessari a questo agente. Nessuno è selezionato per impostazione predefinita. Il controllo dei dispositivi (Assist) rispetta le entità esposte. Da HA 2026.11 in poi, gli strumenti Home Assistant richiedono un amministratore e non sono limitati alle entità esposte.",
+          "data": {
+            "model": "Modello",
+            "llm_hass_api": "Strumenti AI",
+            "prompt": "Istruzioni"
+          }
+        },
+        "reconfigure": {
+          "title": "Configura agente di conversazione",
+          "description": "Il controllo dei dispositivi (Assist) rispetta le entità esposte. Gli strumenti Home Assistant richiedono un amministratore e non sono limitati alle entità esposte.",
+          "data": {
+            "model": "Modello",
+            "llm_hass_api": "Strumenti AI",
+            "prompt": "Istruzioni"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "Quando selezioni le API, scegli un modello che supporti gli strumenti.",
+        "unknown_api": "Una delle API selezionate non è più registrata."
+      },
+      "abort": {
+        "already_configured": "Per questa connessione è già configurato un agente di conversazione. Usa il pulsante Configura per cambiarne modello, istruzioni o API di Home Assistant. Puoi anche aggiungere un'attività dati AI.",
+        "entry_not_loaded": "Carica prima la connessione all'app.",
+        "invalid_auth": "Rinnova la chiave di abbinamento.",
+        "cannot_connect": "Impossibile collegarsi all'app."
+      }
+    },
+    "ai_task_data": {
+      "entry_type": "Attività dati AI",
+      "initiate_flow": {
+        "user": "Aggiungi attività dati AI",
+        "reconfigure": "Riconfigura attività dati AI"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi un'attività dati AI",
+          "description": "Genera testo o JSON validato tramite schema. Allegati e generazione di immagini non sono supportati.",
+          "data": {
+            "model": "Modello"
+          }
+        },
+        "reconfigure": {
+          "title": "Configura attività dati AI",
+          "data": {
+            "model": "Modello"
+          }
+        }
+      },
+      "error": {
+        "unsupported_model": "Seleziona un modello disponibile.",
+        "unknown_api": "Una delle API selezionate non è più registrata."
+      },
+      "abort": {
+        "already_configured": "Per questa connessione è già configurata un'attività dati AI. Usa il pulsante Configura per cambiarne il modello. Puoi anche aggiungere un agente di conversazione per Assist.",
+        "entry_not_loaded": "Carica prima la connessione all'app.",
+        "invalid_auth": "Rinnova la chiave di abbinamento.",
+        "cannot_connect": "Impossibile collegarsi all'app."
+      }
+    }
+  }
+}
