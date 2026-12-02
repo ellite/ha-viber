@@ -13,7 +13,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w -X main.version=
 
 FROM ${BUILD_FROM}
 # Pinned so everyone runs the tested version. To upgrade: tests/run.sh <new version>, then change this line.
-ARG VIBE_VERSION="3.1.5"
+ARG VIBE_VERSION="3.2.0"
 
 COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 

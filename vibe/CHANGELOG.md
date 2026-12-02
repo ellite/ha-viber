@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Mistral Vibe CLI 3.2.0
+- `jq` now asks before reading `secrets.yaml` or the Mistral API key, and `rg` before reading `secrets.yaml` when the file is named (searching its folder with `rg` still shows it without asking)
+
 ## 1.0.0
 
 First public release.
