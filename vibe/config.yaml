@@ -1,7 +1,7 @@
 ---
 name: "HA Viber"
 description: "Mistral Vibe CLI in your sidebar, wired to Home Assistant via MCP"
-version: "1.0.1"
+version: "1.0.2"
 url: "https://github.com/ellite/ha-viber"
 slug: "ha_vibe"
 arch:
