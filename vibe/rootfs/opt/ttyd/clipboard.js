@@ -20,6 +20,11 @@
  * textarea — this works on HTTP too, since native paste events need no
  * clipboard permission. Ctrl+Shift+V, Shift+Insert, middle-click and
  * right-click paste keep working as before.
+ *
+ * Shift+Enter (new line in Vibe): xterm.js sends a plain CR for both Enter
+ * and Shift+Enter, so we send the CSI u form (ESC [ 13 ; 2 u) instead.
+ * tmux, with extended-keys on (see /etc/tmux.conf), passes it to Vibe, or
+ * turns it back into a plain Enter for programs that did not ask for it.
  */
 (function () {
   'use strict';
@@ -104,6 +109,15 @@
     }
   }
 
+  /* term.input exists in xterm.js 5.1+; fall back to the internal path. */
+  function sendInput(term, data) {
+    if (typeof term.input === 'function') {
+      term.input(data, true);
+    } else if (term._core && term._core.coreService) {
+      term._core.coreService.triggerDataEvent(data, true);
+    }
+  }
+
   function setup(term) {
     /* OSC 52 payload is "<selection>;<base64 text>". A "?" payload is a
        clipboard read request — unsupported here, swallowed. Returning true
@@ -131,6 +145,19 @@
         !ev.metaKey &&
         (ev.key === 'v' || ev.key === 'V')
       ) {
+        return false;
+      }
+      if (
+        ev.key === 'Enter' &&
+        ev.shiftKey &&
+        !ev.ctrlKey &&
+        !ev.altKey &&
+        !ev.metaKey
+      ) {
+        if (ev.type === 'keydown') {
+          ev.preventDefault();
+          sendInput(term, '\x1b[13;2u');
+        }
         return false;
       }
       return true;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Shift+Enter adds a new line in Vibe; Enter still sends the prompt (tmux extended keys are on)
+
 ## 1.0.2
 
 - Mistral Vibe CLI 3.2.1
