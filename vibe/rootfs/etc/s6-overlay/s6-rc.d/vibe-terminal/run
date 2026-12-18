@@ -251,6 +251,10 @@ denylist = ${DENY}
 permission = "${WRITE_PERMISSION}"
 denylist = ${DENY}
 
+# Web search sends the model's query out: ask (Vibe's own default is to run it).
+[tools.web_search]
+permission = "${WRITE_PERMISSION}"
+
 # Shell: ask, except plain read-only commands. Paths named in a command are
 # checked against the sensitive patterns even for allowlisted commands.
 [tools.bash]

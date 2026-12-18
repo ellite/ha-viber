@@ -32,6 +32,9 @@ configuration:
   assist_enabled:
     name: "啟用 Assist 整合"
     description: "將 HA Viber Assist 整合安裝到 custom_components。之後需重新啟動 Home Assistant Core。"
+  assist_web_search:
+    name: "Assist 網頁搜尋"
+    description: "允許使用 mistral/* 模型的 Assist 實體搜尋網頁。搜尋費用會計入您的 Mistral 帳戶。網頁內容可能試圖誘使模型操作您的裝置。"
   assist_vibe_model:
     name: "vibe/default 使用的模型"
     description: "當 Assist 實體設為 vibe/default 時使用的 Vibe 模型別名。留空則使用 Vibe 的預設模型。"

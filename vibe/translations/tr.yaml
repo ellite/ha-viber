@@ -32,6 +32,9 @@ configuration:
   assist_enabled:
     name: "Assist entegrasyonunu etkinleştir"
     description: "HA Viber Assist entegrasyonunu custom_components içine kurar. Ardından Home Assistant Core'u yeniden başlatın."
+  assist_web_search:
+    name: "Assist'te web araması"
+    description: "mistral/* modeli kullanan Assist varlıklarının web'de arama yapmasına izin verir. Aramalar Mistral hesabınıza faturalandırılır. Web sayfaları modeli cihazlarınızı kullanmaya yönlendirmeye çalışabilir."
   assist_vibe_model:
     name: "vibe/default için model"
     description: "Bir Assist varlığı vibe/default olarak ayarlandığında kullanılan Vibe model takma adı. Vibe'ın varsayılanı için boş bırakın."

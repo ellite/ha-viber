@@ -24,6 +24,8 @@ if ! python3 /opt/ha-assist/install.py; then
 fi
 VIBE_MODEL=$(bashio::config 'assist_vibe_model' 2>/dev/null || true)
 [ "${VIBE_MODEL}" = "null" ] && VIBE_MODEL=""
+WEB_SEARCH=$(bashio::config 'assist_web_search' 2>/dev/null || true)
 exec /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/data \
     SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN:-}" MISTRAL_API_KEY="${KEY}" ASSIST_VIBE_MODEL="${VIBE_MODEL}" \
+    ASSIST_WEB_SEARCH="${WEB_SEARCH}" \
     node /opt/ha-assist/assist-main.js

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- Mistral Vibe CLI 3.2.7
+- Vibe's web search asks before running, unless **Skip approval prompts** is on
+- New option **Web search in Assist** (off by default) for Assist entities using a `mistral/*` model
+
 ## 1.0.3
 
 - Shift+Enter adds a new line in Vibe; Enter still sends the prompt (tmux extended keys are on)

@@ -32,6 +32,9 @@ configuration:
   assist_enabled:
     name: "Assist 統合を有効にする"
     description: "HA Viber Assist 統合を custom_components にインストールします。その後 Home Assistant Core を再起動してください。"
+  assist_web_search:
+    name: "AssistでのWeb検索"
+    description: "mistral/* モデルを使うAssistエンティティがWebを検索できるようにします。検索はMistralアカウントに課金されます。Webページがモデルを誘導してデバイスを操作させようとする可能性があります。"
   assist_vibe_model:
     name: "vibe/default で使うモデル"
     description: "Assist のエンティティが vibe/default の場合に使う Vibe のモデルエイリアス。空欄なら Vibe の既定を使います。"

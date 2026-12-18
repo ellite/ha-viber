@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 const A = "/opt/ha-assist/";
-const { createMistral, toMistralMessages, safeId } = await import(A + "mistral.js");
+const { createMistral, parseSearch, toMistralMessages, safeId } = await import(A + "mistral.js");
 const { startAssistHttp } = await import(A + "assist-http.js");
 
 // --- A: Mistral SSE parsing with a fake fetch (split chunks, text + tool call)
@@ -102,4 +102,41 @@ const streamOf = (text, split = 7) => ({ ok: true, status: 200, body: (async fun
   assert.equal((await fetch(`${base}/v1/requests/${rid}/results`, { method: "POST", headers: H, body: "{}" })).status, 404); // finished request is gone
   await server.close();
   console.log("C ok: info/auth/validation, streamed tool round-trip, rejected tool, cleanup");
+}
+
+// --- D: web search is run by the service itself, and only when switched on
+{
+  let sent;
+  const reply = { outputs: [{ type: "tool.execution", name: "web_search" }, { type: "message.output", content: [
+    { type: "text", text: "Sunny." }, { type: "tool_reference", title: "W", url: "https://example.org/w" } ] }] };
+  const fetchImpl = fakeFetch(async (url, opts) => { sent = { url, body: JSON.parse(opts.body) }; return { ok: true, status: 200, json: async () => reply }; });
+  assert.equal(createMistral({ apiKey: "k", fetchImpl }).search, undefined);
+  const real = createMistral({ apiKey: "k", fetchImpl, webSearch: true });
+  assert.deepEqual(await real.search("weather", new AbortController().signal), { answer: "Sunny.", sources: [{ title: "W", url: "https://example.org/w" }] });
+  assert.ok(sent.url.endsWith("/v1/conversations")); assert.equal(sent.body.store, false); assert.equal(sent.body.tools[0].type, "web_search");
+  assert.throws(() => parseSearch({ outputs: [{ type: "message.output", content: "from memory" }] }), /mistral_search_empty/);
+
+  const KEY = "k".repeat(43);
+  const pairing = { owner: "o", authenticate: (h) => (h === `Bearer ${KEY}` ? "o" : null), revoke() {} };
+  for (const enabled of [true, false]) {
+    const offered = []; let second; const queries = [];
+    const mistral = {
+      ...(enabled ? { async search(query) { queries.push(query); return { answer: "Sunny.", sources: [] }; } } : {}),
+      async models() { return [{ id: "m1", providerID: "mistral", name: "M1", tools: true }]; },
+      async *chat({ messages, tools }) {
+        offered.push(tools.map((t) => t.name));
+        if (offered.length === 1) yield { type: "calls", calls: [{ id: "call00001", name: "viber_web_search", rawArguments: "{\"query\":\"weather\"}" }] };
+        else { second = messages; yield { type: "text", text: "ok" }; yield { type: "calls", calls: [] }; }
+      } };
+    const server = await startAssistHttp({ backends: { mistral }, pairing, coreHost: "127.0.0.1", corePort: 18770 });
+    const res = await fetch("http://127.0.0.1:18770/v1/requests", { method: "POST", headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ system: "S", messages: [{ role: "user", content: [{ type: "text", text: "weather?" }] }], tools: [], model: { providerID: "mistral", id: "m1" } }) });
+    const events = (await res.text()).trim().split("\n").map((l) => JSON.parse(l).type);
+    assert.deepEqual(events, ["request", "text", "done"]);                // HA never sees the search call
+    assert.deepEqual(offered[0], enabled ? ["viber_web_search"] : []);
+    assert.deepEqual(queries, enabled ? ["weather"] : []);
+    assert.match(second.at(-1).content, enabled ? /Sunny/ : /Unknown tool/);
+    await server.close();
+  }
+  console.log("D ok: web search offered only when on, run by the service, result returned to the model");
 }

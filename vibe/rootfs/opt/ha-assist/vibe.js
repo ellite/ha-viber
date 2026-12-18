@@ -14,7 +14,7 @@ export function writeVibeHome(home, apiKey, { model, extraConfig = "" } = {}) {
   mkdirSync(home, { recursive: true, mode: 0o700 });
   // Isolated from the interactive terminal's config: no MCP servers, no connectors, no telemetry,
   // and every built-in tool denied (they cannot be removed from the model's tool list).
-  const denied = ["bash", "read_file", "write_file", "edit", "skill", "run_typescript", "search_tool_functions", "wait", "todo", "unified_harness_scratchpad"]
+  const denied = ["bash", "read_file", "write_file", "edit", "skill", "run_typescript", "search_tool_functions", "wait", "todo", "unified_harness_scratchpad", "web_search", "web_fetch"]
     .map((name) => `[tools.${name}]\npermission = "never"\n`).join("\n");
   writeFileSync(join(home, "config.toml"), [
     "enable_telemetry = false", "enable_update_checks = false", "enable_mcp = false", "enable_connectors = false",

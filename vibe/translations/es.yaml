@@ -32,6 +32,9 @@ configuration:
   assist_enabled:
     name: "Activar la integración Assist"
     description: "Instala la integración HA Viber Assist en custom_components. Después, reinicie Home Assistant Core."
+  assist_web_search:
+    name: "Búsqueda web en Assist"
+    description: "Permite que las entidades de Assist con un modelo mistral/* busquen en la web. Las búsquedas se cobran en su cuenta de Mistral. Las páginas web podrían intentar engañar al modelo para que use sus dispositivos."
   assist_vibe_model:
     name: "Modelo para vibe/default"
     description: "Alias del modelo de Vibe que se usa cuando una entidad de Assist está en vibe/default. Déjelo vacío para usar el predeterminado de Vibe."

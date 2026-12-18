@@ -5,6 +5,12 @@ const { createVibe, buildPrompt, parseOutput } = await import(A + "vibe.js");
 const { startAssistHttp } = await import(A + "assist-http.js");
 const { failureReason } = await import(A + "assist-service.js");
 
+// The web tools must be denied too: nobody is there to approve them, and Vibe runs web_search by default.
+createVibe({ home: "/tmp/vibe-assist-deny", apiKey: "x" });
+for (const tool of ["web_search", "web_fetch"]) {
+  assert.ok(readFileSync("/tmp/vibe-assist-deny/config.toml", "utf8").includes(`[tools.${tool}]\npermission = "never"`), tool);
+}
+
 // unit: prompt building and output parsing
 assert.deepEqual(buildPrompt([{ role: "system", content: "S" }, { role: "user", content: "hi" }]), { system: "S", prompt: "hi" });
 const multi = buildPrompt([{ role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "user", content: "c" }]);

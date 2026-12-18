@@ -26,11 +26,11 @@ Your Home Assistant configuration is available to the assistant as `/homeassista
 ## Approvals
 
 Reading is mostly automatic: file reads, a short list of read-only shell commands and the read-only Home Assistant
-tools. Writing files, other shell commands, controlling devices, changing configuration, updates and zigporter ask
-you first.
+tools. Writing files, other shell commands, controlling devices, changing configuration, updates, zigporter and web
+search ask you first.
 
 If the prompts get in the way, switch on **Skip approval prompts** and restart the app. The assistant then changes
-files, runs commands, controls devices and applies updates without asking. What still holds:
+files, runs commands, controls devices, searches the web and applies updates without asking. What still holds:
 
 - the file tools cannot open protected files;
 - a shell command that names a protected file still asks, and so does reading ESPHome secrets.
@@ -98,6 +98,11 @@ The address has the form `http://<hostname>:<port>`:
 | `vibe/default` | Through the Vibe CLI; slower, text only | AI Tasks |
 
 The two may be billed differently. Check your Mistral usage page.
+
+**Web search:** switch on **Web search in Assist** and restart the app. Entities using a `mistral/*` model that supports
+tools, AI Tasks included, can then search the web. Searches are billed to your Mistral account and do not ask first. A
+web page could contain text that tries to make the model control devices you exposed to Assist, so expose only what you
+are comfortable with. `vibe/default` cannot search.
 
 ## Your own instructions
 

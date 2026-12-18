@@ -93,12 +93,13 @@ The [full guide](vibe/DOCS.md) covers setup, approvals, the terminal and trouble
 | `access_token` | empty | A long-lived token, used by the ESPHome tools and screenshots (see below) |
 | `screenshot_enabled` | off | Dashboard screenshots |
 | `assist_enabled`, `assist_vibe_model` | off | Assist integration (see below) |
+| `assist_web_search` | off | Web search for Assist entities using a `mistral/*` model |
 
 ## Safety
 
 - By default, file writes and shell commands outside a small read-only list ask first.
 - 43 read-only MCP tools and the `ha_yaml` tools are pre-approved. Device control, config writes, ESPHome secrets,
-  updates and zigporter ask first by default.
+  updates, zigporter and web search ask first by default.
 - With `restrict_sensitive_files` on, `secrets.yaml`, `.storage/`, `.cloud/`, `ssl/`, `*.key` and `*.pem` are denied
   to the read, write and edit tools. The app's own credentials are always denied.
 - The Supervisor token is removed from the agent's shell environment.
@@ -126,7 +127,8 @@ Set `assist_enabled`, restart Home Assistant Core once, then add **HA Viber Assi
 
 Each entity can use one of two kinds of model:
 
-- `mistral/*` calls the Mistral API directly. It is faster and can use Home Assistant tools.
+- `mistral/*` calls the Mistral API directly. It is faster and can use Home Assistant tools, and can search the web if
+  `assist_web_search` is on. Searches run without asking, and web text could try to steer the model.
 - `vibe/default` runs the request through the Vibe CLI without a terminal. It is a few seconds slower and text only,
   with Vibe's built-in tools denied. It suits AI Tasks.
 

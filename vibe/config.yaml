@@ -1,7 +1,7 @@
 ---
 name: "HA Viber"
 description: "Mistral Vibe CLI in your sidebar, wired to Home Assistant via MCP"
-version: "1.0.3"
+version: "1.0.4"
 url: "https://github.com/ellite/ha-viber"
 slug: "ha_vibe"
 arch:
@@ -39,6 +39,7 @@ options:
   restrict_sensitive_files: true
   skip_approvals: false
   assist_enabled: false
+  assist_web_search: false
   screenshot_enabled: false
   access_token: ""
   assist_vibe_model: ""
@@ -51,6 +52,7 @@ schema:
   restrict_sensitive_files: bool
   skip_approvals: bool
   assist_enabled: bool
+  assist_web_search: bool
   lsp_enabled: bool
   z2m_url: str?
   z2m_mqtt_topic: str?

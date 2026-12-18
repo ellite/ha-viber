@@ -32,6 +32,9 @@ configuration:
   assist_enabled:
     name: Enable Assist integration
     description: Installs the HA Viber Assist integration into custom_components. Restart Home Assistant Core afterwards.
+  assist_web_search:
+    name: "Web search in Assist"
+    description: "Lets Assist entities using a mistral/* model search the web. Searches are billed to your Mistral account. Web pages could try to trick the model into using your devices."
   assist_vibe_model:
     name: Model for vibe/default
     description: Vibe model alias used when an Assist entity is set to vibe/default. Leave empty for Vibe's default.

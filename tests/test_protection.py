@@ -53,6 +53,7 @@ for tool, args in [("call_service", '{domain: "light", service: "turn_on"}'), ("
                    ("zigporter_run", '{command: "list-devices"}'), ("update_component", '{component: "core"}')]:
     result = mcp("homeassistant", tool, args)
     check(f"needs approval: {tool}", ASK in result, result)
+check("web search needs approval", toml(PROJECT)["tools"]["web_search"]["permission"] == "ask")
 # The native tools need a live Home Assistant to exist, so check that the policy pre-approves none of them.
 approved = [name for name, rule in toml(PROJECT)["tools"].items() if rule.get("permission") == "always"]
 check("no native Home Assistant tool is pre-approved", not [n for n in approved if n.startswith("homeassistant_native")], approved)
@@ -84,6 +85,7 @@ generate(mcp_tool_profile="full", skip_approvals="true")
 tools = toml(PROJECT)["tools"]
 check("Home Assistant tools are pre-approved", tools.get("homeassistant_call_service", {}).get("permission") == "always"
       and tools.get("homeassistant_write_config_safe", {}).get("permission") == "always", sorted(tools))
+check("web search runs without asking", tools["web_search"]["permission"] == "always")
 check("the secrets tool still asks", "homeassistant_esphome_secrets" not in tools)
 os.environ["VIBE_STRICT_CONFIG"] = "1"
 try:

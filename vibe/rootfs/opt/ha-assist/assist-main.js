@@ -54,7 +54,7 @@ async function main() {
   const hostname = info.data?.hostname;
   if (!response.ok || typeof hostname !== "string" || !/^[A-Za-z0-9-]{1,253}$/.test(hostname)) throw new Error("App identity unavailable");
   const installation = JSON.parse(readFileSync("/run/ha-assist-install.json", "utf8"));
-  const mistral = createMistral({ apiKey });
+  const mistral = createMistral({ apiKey, webSearch: process.env.ASSIST_WEB_SEARCH === "true" });
   await mistral.models(); // fail fast (and visibly) on a bad key
   // "vibe/default" runs through the real Vibe CLI (Vibe credits) for AI Tasks; "mistral/*" uses the API directly.
   const vibe = createVibe({ apiKey, model: process.env.ASSIST_VIBE_MODEL || undefined });
