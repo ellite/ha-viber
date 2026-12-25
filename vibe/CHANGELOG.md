@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Mistral Vibe CLI 3.2.9
+
 ## 1.0.4
 
 - Mistral Vibe CLI 3.2.7
